@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Warden's Patience</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="A solitaire card game crossed with a fantasy duel. Lay out a patience, found the four elements for essence, cast spells and summon guardians to hold three lanes against the Hollow Margrave.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: a card table. Phone stacks foe, lanes, your side, piles, tableau in one column;
+   desktop puts the battle on the left and the patience on the right. */
+:root {
+  --table: #dde4de;
+  --table-2: #cbd5ce;
+  --table-3: #bccac1;
+  --ink: #18221e;
+  --ink-2: #4c5b55;
+  --line: #aebcb4;
+  --card: #fbfaf5;
+  --card-ink: #211c17;
+  --card-edge: #c9c3b6;
+  --warm-tint: #fbeee2;
+  --cool-tint: #e6eff4;
+  --back-1: #2b4a5f;
+  --back-2: #3d6983;
+  --ember: #c2410c;
+  --dawn: #9a6300;
+  --tide: #1f5f9e;
+  --thorn: #2b7439;
+  --ember-hi: #b83c0a;
+  --dawn-hi: #8a5800;
+  --tide-hi: #1c5891;
+  --thorn-hi: #266a33;
+  --foe: #6e2c55;
+  --foe-tint: #f2e4ec;
+  --foe-line: #c79bb4;
+  --ally: #24563c;
+  --ally-tint: #e3efe7;
+  --ally-line: #9fc2ad;
+  --hl: #d18f00;
+  --hl-glow: rgba(209, 143, 0, 0.35);
+  --magic: #c02f68;
+  --magic-glow: rgba(192, 47, 104, 0.32);
+  --danger: #b3261e;
+  --good: #2b7439;
+  --btn: #23332c;
+  --btn-ink: #f3f6f4;
+  --shadow: rgba(20, 30, 25, 0.18);
+  --overlay: rgba(18, 26, 22, 0.55);
+  --sheet: #f4f6f3;
+
+  --f-display: 'IM Fell English SC', 'Iowan Old Style', Georgia, serif;
+  --f-ui: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-num: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+
+  --cw: 48px;
+  --ch: calc(var(--cw) * 1.4);
+  --gap: 4px;
+  --radius: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --table: #11201b;
+    --table-2: #1a2d27;
+    --table-3: #243a33;
+    --ink: #e2eae5;
+    --ink-2: #9aada4;
+    --line: #34504a;
+    --card: #e8e4d8;
+    --card-ink: #211c17;
+    --card-edge: #a9a394;
+    --warm-tint: #f0dfcd;
+    --cool-tint: #d6e1e7;
+    --back-1: #1b3446;
+    --back-2: #2d5470;
+    --ember-hi: #ff8a57;
+    --dawn-hi: #f2bd4b;
+    --tide-hi: #7cb6f0;
+    --thorn-hi: #78cf88;
+    --foe: #e0a2c4;
+    --foe-tint: #2b1a25;
+    --foe-line: #6d3c59;
+    --ally: #9fdcb5;
+    --ally-tint: #17291f;
+    --ally-line: #3b6a4f;
+    --hl: #f3c24f;
+    --hl-glow: rgba(243, 194, 79, 0.32);
+    --magic: #ff74a6;
+    --magic-glow: rgba(255, 116, 166, 0.3);
+    --danger: #ff7a70;
+    --good: #78cf88;
+    --btn: #d7e3dc;
+    --btn-ink: #11201b;
+    --shadow: rgba(0, 0, 0, 0.45);
+    --overlay: rgba(0, 0, 0, 0.6);
+    --sheet: #172822;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --table: #11201b;
+  --table-2: #1a2d27;
+  --table-3: #243a33;
+  --ink: #e2eae5;
+  --ink-2: #9aada4;
+  --line: #34504a;
+  --card: #e8e4d8;
+  --card-ink: #211c17;
+  --card-edge: #a9a394;
+  --warm-tint: #f0dfcd;
+  --cool-tint: #d6e1e7;
+  --back-1: #1b3446;
+  --back-2: #2d5470;
+  --ember-hi: #ff8a57;
+  --dawn-hi: #f2bd4b;
+  --tide-hi: #7cb6f0;
+  --thorn-hi: #78cf88;
+  --foe: #e0a2c4;
+  --foe-tint: #2b1a25;
+  --foe-line: #6d3c59;
+  --ally: #9fdcb5;
+  --ally-tint: #17291f;
+  --ally-line: #3b6a4f;
+  --hl: #f3c24f;
+  --hl-glow: rgba(243, 194, 79, 0.32);
+  --magic: #ff74a6;
+  --magic-glow: rgba(255, 116, 166, 0.3);
+  --danger: #ff7a70;
+  --good: #78cf88;
+  --btn: #d7e3dc;
+  --btn-ink: #11201b;
+  --shadow: rgba(0, 0, 0, 0.45);
+  --overlay: rgba(0, 0, 0, 0.6);
+  --sheet: #172822;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--table);
+  color: var(--ink);
+  font-family: var(--f-ui);
+  font-size: 15px;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  min-height: 100vh;
+}
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--hl); outline-offset: 2px; }
+
+.app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 8px 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  grid-template-areas: "top" "foe" "lanes" "me" "piles" "tableau" "insp" "log";
+}
+
+/* ---------- top bar ---------- */
+.top { grid-area: top; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.top a.home { display: inline-flex; align-items: center; min-height: 34px; min-width: 34px; padding: 0 4px; color: var(--ink-2); text-decoration: none; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.top a.home:hover { color: var(--ink); }
+.top h1 { font-family: var(--f-display); font-weight: 400; font-size: 20px; margin: 0; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; text-align: center; }
+@media (max-width: 430px) { .top a.home .hl { display: none; } .top h1 { font-size: 19px; } .top .tbtn { padding: 4px 10px; } }
+.top .tbtn { display: inline-flex; align-items: center; min-height: 34px; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--ink); white-space: nowrap; }
+.top .tbtn:hover { border-color: var(--ink-2); }
+
+/* ---------- foe strip ---------- */
+.foe { grid-area: foe; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.margrave {
+  flex: 1 1 220px; min-width: 0;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 8px;
+  background: var(--foe-tint); border: 1px solid var(--foe-line); border-radius: var(--radius);
+  padding: 6px 10px; cursor: pointer; text-align: left; color: var(--ink);
+}
+.margrave svg { width: 22px; height: 22px; color: var(--foe); }
+.margrave .mname { font-family: var(--f-display); font-size: 17px; color: var(--foe); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.margrave .mlife { font-family: var(--f-num); font-weight: 700; font-size: 22px; font-variant-numeric: tabular-nums; color: var(--foe); }
+.bar { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--table-2); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--foe); transition: width 0.4s ease; }
+.horde { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); }
+.horde b { font-family: var(--f-num); font-size: 17px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.gate { display: flex; gap: 4px; flex-wrap: wrap; }
+.nextchip { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; min-height: 34px; text-align: left; border: 1px dashed var(--foe-line); background: transparent; color: var(--ink); border-radius: 17px; padding: 2px 12px; font-size: 13px; cursor: pointer; }
+.nextchip b { font-family: var(--f-display); font-weight: 400; font-size: 15px; color: var(--foe); }
+.spent { font-weight: 600; color: var(--danger); }
+.unit.empty.incoming { color: var(--foe); border-color: var(--foe-line); line-height: 1.25; }
+.gchip { min-height: 34px; display: inline-flex; align-items: center; border: 1px solid var(--foe-line); background: var(--foe-tint); color: var(--foe); border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+/* ---------- lanes ---------- */
+.lanes { grid-area: lanes; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.lane { display: grid; grid-template-rows: auto auto; gap: 4px; min-width: 0; position: relative; }
+.unit {
+  position: relative; min-width: 0; min-height: 62px;
+  display: grid; grid-template-rows: auto 1fr auto; gap: 2px;
+  border-radius: var(--radius); padding: 5px 7px 4px; text-align: left; cursor: pointer;
+  border: 1px solid var(--line); background: var(--table-2); color: var(--ink);
+}
+.unit.foe-u { background: var(--foe-tint); border-color: var(--foe-line); }
+.unit.ally-u { background: var(--ally-tint); border-color: var(--ally-line); }
+.unit.empty { border-style: dashed; background: transparent; color: var(--ink-2); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; }
+.u-name { font-family: var(--f-display); font-size: 14px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.foe-u .u-name { color: var(--foe); }
+.ally-u .u-name { color: var(--ally); }
+.u-kw svg { width: 11px; height: 11px; vertical-align: -1px; margin-right: 3px; }
+@media (max-width: 420px) { .u-name { font-size: 13.5px; letter-spacing: -0.01em; } }
+.u-kw { font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.u-stats { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--f-num); font-weight: 700; font-size: 19px; font-variant-numeric: tabular-nums; }
+.u-stats span { display: inline-flex; align-items: center; gap: 2px; }
+.u-stats svg { width: 13px; height: 13px; opacity: 0.75; }
+.u-stats .hurt { color: var(--danger); }
+.u-stats .buff { color: var(--good); }
+.lane-tag { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--ink-2); background: var(--table); padding: 0 4px; border-radius: 3px; pointer-events: none; z-index: 1; }
+
+/* ---------- your side ---------- */
+.me { grid-area: me; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ward {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  background: var(--ally-tint); border: 1px solid var(--ally-line); border-radius: var(--radius); padding: 4px 10px;
+  color: var(--ally); font-weight: 600; font-size: 13px;
+}
+.ward svg { width: 18px; height: 18px; }
+.ward b { font-family: var(--f-num); font-size: 22px; font-variant-numeric: tabular-nums; }
+.ess { display: flex; gap: 4px; }
+.echip { display: inline-flex; align-items: center; gap: 2px; padding: 3px 6px 3px 4px; border-radius: var(--radius); background: var(--table-2); font-family: var(--f-num); font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; min-width: 38px; justify-content: center; transition: background-color 0.2s; }
+.echip svg { width: 16px; height: 16px; }
+.echip.zero { opacity: 0.5; }
+.echip.e-ember { color: var(--ember-hi); } .echip.e-dawn { color: var(--dawn-hi); } .echip.e-tide { color: var(--tide-hi); } .echip.e-thorn { color: var(--thorn-hi); }
+.echip.need { box-shadow: inset 0 0 0 2px var(--magic); }
+.me .spacer { flex: 1; }
+@media (max-width: 400px) { .ward .wl { display: none; } .echip { min-width: 34px; padding-inline: 3px 5px; } .me { gap: 5px; } }
+.btn { border: 0; border-radius: var(--radius); padding: 8px 12px; font-weight: 700; font-size: 14px; cursor: pointer; background: var(--table-2); color: var(--ink); min-height: 38px; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn.primary { background: var(--btn); color: var(--btn-ink); }
+.btn.primary.urge { box-shadow: 0 0 0 3px var(--hl-glow); }
+
+/* ---------- piles ---------- */
+.piles { grid-area: piles; display: grid; grid-template-columns: repeat(7, var(--cw)); justify-content: space-between; align-items: start; }
+.pile { position: relative; width: var(--cw); height: var(--ch); border-radius: var(--radius); }
+.pile.slot { border: 1.5px dashed var(--line); background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; color: var(--ink-2); }
+.pile.slot svg { width: 46%; height: 46%; opacity: 0.4; }
+.pile .count { position: absolute; bottom: -2px; right: -4px; z-index: 60; background: var(--btn); color: var(--btn-ink); font-family: var(--f-num); font-weight: 700; font-size: 12px; line-height: 1; padding: 3px 5px; border-radius: 999px; pointer-events: none; font-variant-numeric: tabular-nums; }
+.undo-slot { display: flex; align-items: center; justify-content: center; }
+.btn.undo { width: 100%; height: 100%; min-height: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 20px; line-height: 1; background: transparent; border: 1.5px solid var(--line); color: var(--ink); }
+.btn.undo span { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.btn.undo:disabled { opacity: 0.35; }
+.draws { position: absolute; top: -7px; left: -5px; white-space: nowrap; background: var(--hl); color: #1d1400; font-family: var(--f-num); font-weight: 700; font-size: 12px; line-height: 1; padding: 3px 6px; border-radius: 999px; pointer-events: none; z-index: 3; }
+.draws.none { background: var(--table-3); color: var(--ink-2); }
+
+/* ---------- cards ---------- */
+.card {
+  position: absolute; left: 0; width: var(--cw); height: var(--ch); padding: 0; margin: 0;
+  border-radius: var(--radius); border: 1px solid var(--card-edge);
+  background: var(--card); color: var(--card-ink); cursor: pointer;
+  box-shadow: 0 1px 2px var(--shadow);
+  overflow: hidden; text-align: left;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.card.warm { background: linear-gradient(180deg, var(--card) 0 34%, var(--warm-tint) 100%); }
+.card.cool { background: linear-gradient(180deg, var(--card) 0 34%, var(--cool-tint) 100%); }
+.card .rk { position: absolute; top: calc(var(--cw) * 0.04); left: calc(var(--cw) * 0.08); font-family: var(--f-num); font-weight: 700; font-size: calc(var(--cw) * 0.38); line-height: 1; letter-spacing: -0.02em; }
+.card .gl { position: absolute; top: calc(var(--cw) * 0.06); right: calc(var(--cw) * 0.06); width: calc(var(--cw) * 0.32); height: calc(var(--cw) * 0.32); }
+.card .mid { position: absolute; left: 50%; top: 60%; transform: translate(-50%, -50%); width: calc(var(--cw) * 0.56); height: calc(var(--cw) * 0.56); opacity: 0.9; }
+.card .crest { position: absolute; left: 0; right: 0; top: 43%; text-align: center; font-family: var(--f-display); font-size: calc(var(--cw) * 0.24); line-height: 1; opacity: 0.9; white-space: nowrap; }
+.card .crest.long { font-size: calc(var(--cw) * 0.19); }
+.card .pt { position: absolute; left: 0; right: 0; bottom: calc(var(--cw) * 0.05); text-align: center; font-family: var(--f-num); font-weight: 700; font-size: calc(var(--cw) * 0.3); line-height: 1; font-variant-numeric: tabular-nums; }
+.card.e-ember .rk, .card.e-ember .gl, .card.e-ember .mid, .card.e-ember .crest { color: var(--ember); }
+.card.e-dawn .rk, .card.e-dawn .gl, .card.e-dawn .mid, .card.e-dawn .crest { color: var(--dawn); }
+.card.e-tide .rk, .card.e-tide .gl, .card.e-tide .mid, .card.e-tide .crest { color: var(--tide); }
+.card.e-thorn .rk, .card.e-thorn .gl, .card.e-thorn .mid, .card.e-thorn .crest { color: var(--thorn); }
+.card.face { box-shadow: inset 0 0 0 2px var(--card), inset 0 0 0 3px currentColor, 0 1px 2px var(--shadow); }
+.card.face.e-ember { color: var(--ember); } .card.face.e-dawn { color: var(--dawn); } .card.face.e-tide { color: var(--tide); } .card.face.e-thorn { color: var(--thorn); }
+.card.face .pt { color: var(--card-ink); }
+.card.back {
+  background-color: var(--back-1);
+  background-image:
+    repeating-linear-gradient(45deg, var(--back-2) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(-45deg, var(--back-2) 0 2px, transparent 2px 7px);
+  border-color: var(--back-2);
+  cursor: default;
+}
+.card.back::after { content: ""; position: absolute; inset: 3px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 4px; }
+.card.sel { transform: translateY(-4px); box-shadow: 0 0 0 3px var(--hl), 0 6px 14px var(--shadow); z-index: 50 !important; }
+.card.sel-run { box-shadow: 0 0 0 2px var(--hl), 0 2px 6px var(--shadow); }
+.card.burnt { opacity: 0.4; }
+
+/* targets */
+.t-move { box-shadow: 0 0 0 3px var(--hl), 0 0 12px 2px var(--hl-glow) !important; }
+.t-magic { box-shadow: 0 0 0 3px var(--magic), 0 0 12px 2px var(--magic-glow) !important; animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 3px var(--magic), 0 0 18px 5px var(--magic-glow); } }
+
+/* ---------- tableau ---------- */
+.tableau { grid-area: tableau; display: grid; grid-template-columns: repeat(7, var(--cw)); justify-content: space-between; align-items: start; }
+.col { position: relative; width: var(--cw); min-height: var(--ch); border-radius: var(--radius); cursor: pointer; }
+.col.emptycol { border: 1.5px dashed var(--line); }
+.col.emptycol::after { content: "13"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--f-num); font-weight: 700; color: var(--ink-2); opacity: 0.45; font-size: calc(var(--cw) * 0.34); }
+
+/* ---------- inspector + log ---------- */
+.insp { grid-area: insp; background: var(--table-2); border-radius: var(--radius); padding: 8px 10px; min-height: 64px; min-width: 0; }
+.insp .i-title { font-family: var(--f-display); font-size: 17px; line-height: 1.15; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.insp .i-title svg { width: 16px; height: 16px; }
+.insp .i-sub { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.insp p { margin: 3px 0 0; font-size: 14px; }
+.insp .i-do { color: var(--ink-2); font-size: 13px; }
+.cost { display: inline-flex; gap: 2px; align-items: center; vertical-align: middle; }
+.pip { width: 15px; height: 15px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: var(--f-num); font-weight: 700; font-size: 11px; background: var(--table-3); color: var(--ink); }
+.pip svg { width: 12px; height: 12px; }
+.pip.e-ember { color: var(--ember-hi); } .pip.e-dawn { color: var(--dawn-hi); } .pip.e-tide { color: var(--tide-hi); } .pip.e-thorn { color: var(--thorn-hi); }
+.log { grid-area: log; font-size: 13px; color: var(--ink-2); max-height: 128px; overflow-y: auto; border-top: 1px solid var(--line); padding-top: 6px; min-width: 0; }
+.log div { padding: 1px 0; }
+.log .fresh { color: var(--ink); }
+.log .sep { font-family: var(--f-display); color: var(--ink); font-size: 14px; padding-top: 4px; }
+
+/* ---------- floating numbers, toast ---------- */
+.fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 200; }
+.float { position: fixed; font-family: var(--f-num); font-weight: 700; font-size: 22px; transform: translate(-50%, -50%); animation: rise 1.1s ease-out forwards; text-shadow: 0 1px 0 var(--table), 0 0 6px var(--table); }
+.float.dmg { color: var(--danger); }
+.float.heal { color: var(--good); }
+.float.ess { color: var(--hl); }
+@keyframes rise { from { opacity: 1; transform: translate(-50%, -30%); } to { opacity: 0; transform: translate(-50%, -160%); } }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--btn); color: var(--btn-ink); padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; z-index: 210; max-width: calc(100vw - 32px); text-align: center; box-shadow: 0 6px 20px var(--shadow); }
+.shake { animation: shake 0.35s ease; }
+@keyframes shake { 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+.enter { animation: enter 0.35s ease-out; }
+@keyframes enter { from { opacity: 0; transform: translateY(-8px) scale(0.96); } }
+
+/* ---------- sheets (rules, new deal, result) ---------- */
+.overlay { position: fixed; inset: 0; background: var(--overlay); z-index: 300; display: flex; align-items: flex-end; justify-content: center; padding-top: env(safe-area-inset-top, 0px); }
+.sheet {
+  background: var(--sheet); color: var(--ink); width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto;
+  border-radius: 14px 14px 0 0; box-shadow: 0 -8px 30px var(--shadow);
+  padding-block: 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 700px) { .overlay { align-items: center; } .sheet { border-radius: 14px; } }
+.sheet h2 { font-family: var(--f-display); font-weight: 400; font-size: 26px; margin: 0 0 4px; text-wrap: balance; }
+.sheet h3 { font-family: var(--f-display); font-weight: 400; font-size: 19px; margin: 18px 0 4px; }
+.sheet p, .sheet li { font-size: 15px; max-width: 62ch; }
+.sheet ul { padding-left: 20px; margin: 6px 0; }
+.sheet li { margin: 3px 0; }
+.sheet .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.sheet .close { float: right; }
+.ref { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 6px 0; }
+.ref div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 8px; font-size: 14px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.ref b { font-family: var(--f-display); font-weight: 400; font-size: 15px; display: flex; gap: 4px; align-items: center; }
+.ref b svg { width: 14px; height: 14px; flex: none; }
+.ref .r-el-ember svg { color: var(--ember-hi); } .ref .r-el-dawn svg { color: var(--dawn-hi); } .ref .r-el-tide svg { color: var(--tide-hi); } .ref .r-el-thorn svg { color: var(--thorn-hi); }
+.diffs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+.diff { border: 1px solid var(--line); background: var(--table); border-radius: 10px; padding: 10px 12px; text-align: left; cursor: pointer; }
+.diff b { font-family: var(--f-display); font-weight: 400; font-size: 18px; display: block; }
+.diff span { font-size: 13px; color: var(--ink-2); }
+.diff.cur { border-color: var(--hl); box-shadow: 0 0 0 2px var(--hl-glow); }
+.sheet .result-big { font-family: var(--f-display); font-size: 34px; margin: 0; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.stats div { background: var(--table); border-radius: 8px; padding: 8px; text-align: center; font-size: 12px; color: var(--ink-2); }
+.stats b { display: block; font-family: var(--f-num); font-size: 24px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.seedline { font-size: 13px; color: var(--ink-2); margin-top: 10px; }
+.seedline code { font-family: var(--f-num); font-size: 15px; color: var(--ink); }
+
+/* ---------- desktop ---------- */
+@media (min-width: 940px) {
+  .app {
+    max-width: 1180px;
+    grid-template-columns: minmax(360px, 430px) minmax(0, 1fr);
+    grid-template-areas:
+      "top top"
+      "foe piles"
+      "lanes tableau"
+      "me tableau"
+      "insp tableau"
+      "log tableau";
+    grid-template-rows: auto auto auto auto auto 1fr;
+    column-gap: 28px; row-gap: 10px;
+    padding-block: 14px 40px;
+  }
+  .top h1 { font-size: 28px; text-align: left; flex: none; }
+  .top { gap: 14px; }
+  .top .grow { flex: 1; }
+  .unit { min-height: 84px; padding: 8px 9px 6px; }
+  .u-name { font-size: 16px; }
+  .u-stats { font-size: 24px; }
+  .log { max-height: 220px; }
+  .lanes { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="g-ember" viewBox="0 0 24 24"><path fill="currentColor" d="M12.7 2c.4 3.4 2.4 5 3.9 6.9 1.3 1.7 2.2 3.4 2.2 5.5A6.8 6.8 0 0 1 12 21.2a6.8 6.8 0 0 1-6.8-6.7c0-2.7 1.3-4.5 2.9-6 0 1.7.5 3 1.7 3.9-.3-4.2 1.3-7.5 2.9-10.4z"/></symbol>
+  <symbol id="g-dawn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.7" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" d="M12 2.4v3M12 18.6v3M2.4 12h3M18.6 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M5.2 18.8l2.1-2.1M16.7 7.3l2.1-2.1"/></symbol>
+  <symbol id="g-tide" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M2.4 9.2c2.4-2.7 4.9-2.7 7.3 0s4.9 2.7 7.3 0c1.5-1.6 3-1.9 4.6-.8M2.4 15.6c2.4-2.7 4.9-2.7 7.3 0s4.9 2.7 7.3 0c1.5-1.6 3-1.9 4.6-.8"/></symbol>
+  <symbol id="g-thorn" viewBox="0 0 24 24"><path fill="currentColor" d="M3.6 20.4C3.6 10.8 9.3 4.2 20.4 3.6c.4 11.1-6 16.8-16.8 16.8z"/><path fill="none" stroke="#fbfaf5" stroke-width="1.5" stroke-linecap="round" d="M5.6 18.4 14.6 9.4M10 14l-.4-3.4M12.4 11.6l3.2.2"/></symbol>
+  <symbol id="i-sword" viewBox="0 0 24 24"><path fill="currentColor" d="M20.6 2.6 20 7.3 10.3 17l-3.3-3.3L16.7 4zM5.8 13.4l4.8 4.8-1.5 1.5-1.4-1.4-2.6 2.6-1.6-1.6 2.6-2.6-1.4-1.4z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 20.6S4 15.8 4 10.2a4.4 4.4 0 0 1 8-2.6 4.4 4.4 0 0 1 8 2.6c0 5.6-8 10.4-8 10.4z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.2 20.2 5v6.4c0 5.1-3.4 8.8-8.2 10.4-4.8-1.6-8.2-5.3-8.2-10.4V5z"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path fill="currentColor" d="M3 7.5 7.6 11 12 4l4.4 7L21 7.5 19.4 17H4.6zM4.6 18.6h14.8V21H4.6z"/></symbol>
+</svg>
+
+<div class="app" id="app" data-ar-focus>
+  <header class="top">
+    <a class="home" href="../index.html" aria-label="Back to the Commonplace Book">&larr;<span class="hl"> Commonplace</span></a>
+    <h1>Warden's Patience</h1>
+    <span class="grow" hidden></span>
+    <button class="tbtn" id="btn-rules" type="button">Rules</button>
+    <button class="tbtn" id="btn-new" type="button">New deal</button>
+  </header>
+
+  <section class="foe" id="foe" aria-label="The enemy"></section>
+  <section class="lanes" id="lanes" aria-label="The three lanes"></section>
+  <section class="me" id="me" aria-label="Your ward and essence"></section>
+  <section class="piles" id="piles" aria-label="Stock, waste and foundations"></section>
+  <section class="tableau" id="tableau" aria-label="Tableau"></section>
+  <section class="insp" id="insp" aria-live="polite"></section>
+  <section class="log" id="log" aria-label="Battle log"></section>
+</div>
+
+<div class="fx-layer" id="fx"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<div class="overlay" id="ov-rules" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rules-h">
+    <button class="btn close" type="button" data-close>Close</button>
+    <h2 id="rules-h">How to play</h2>
+    <p>You hold a hill fort with a deck laid out as a patience. Bring the <b>Hollow Margrave</b> to 0 life before your <b>ward</b> falls.</p>
+    <h3>The patience</h3>
+    <ul>
+      <li>Four elements: <b>Ember</b> and <b>Dawn</b> are warm, <b>Tide</b> and <b>Thorn</b> are cool. Each has cards 1 to 13, and the four 1s start on their foundations.</li>
+      <li>Build down the seven columns one rank at a time, alternating warm and cool, the way you would in Klondike. Move a whole face-up run at once. Only a 13 can start an empty column.</li>
+      <li>Tap the stock to draw a card to the waste. You get <b>4 draws a turn</b> on Warden (5 on Apprentice, 3 on Archmage). Tap the empty stock to turn the waste back over; that is free.</li>
+      <li>Build each foundation up in its own element, from the 1 to the 10. <b>Every card you found gives 1 essence</b> of its element.</li>
+    </ul>
+    <h3>Essence, spells and guardians</h3>
+    <ul>
+      <li>Any face-up card on top of a column, or the top of the waste, can be played.</li>
+      <li><b>Cards 2 to 10 are spells.</b> Casting one costs 1 essence of its element, and the card burns. A burnt card never reaches its foundation, so that foundation stops climbing below it. Burn high cards, keep low ones.</li>
+      <li><b>Cards 11 to 13 are guardians.</b> Summon one into an open lane by paying its cost: coloured pips must be its element, grey pips can be any essence. Summoning also frees the card under it.</li>
+    </ul>
+    <h3>The clash</h3>
+    <ul>
+      <li>Press <b>End turn</b> and each lane clashes, left to right. A guardian and an invader trade blows. An invader with no guardian hits your ward. A guardian with no invader strikes the Margrave. The game ends the moment either side reaches 0.</li>
+      <li>Damage stays until something heals it.</li>
+      <li>Then the next invader arrives. Each invader is marked for one lane, and the Next chip shows who comes next and where it will end up if the clash goes the way the board stands now. If its lane is still held after the clash, it waits at the gate, shoots your ward for 1 each clash, and comes in when a lane clears.</li>
+      <li>The Horde is 12 invaders in three waves, each wave stronger than the last. Once it runs out, the Margrave's engines hit your ward for 2 every clash, so press the attack.</li>
+    </ul>
+    <h3>Spells</h3>
+    <div class="ref" id="ref-spells"></div>
+    <h3>Guardians</h3>
+    <div class="ref" id="ref-guards"></div>
+    <h3>Keywords</h3>
+    <div class="ref" id="ref-kw"></div>
+    <h3>Controls</h3>
+    <ul>
+      <li>Tap a card to pick it up. Gold outlines show where it can move. Pink outlines show what it can cast at or where it can be summoned. Tap a card twice to send it to its foundation.</li>
+      <li>Undo works until a hidden card turns face up, you draw, or you end the turn.</li>
+      <li>Keys: <b>D</b> draw, <b>E</b> end turn, <b>U</b> undo, <b>Esc</b> drop the card.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="overlay" id="ov-new" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="new-h">
+    <button class="btn close" type="button" data-close>Close</button>
+    <h2 id="new-h">New deal</h2>
+    <p>Pick a difficulty. Every deal has a number, so you can replay it or send it to a friend.</p>
+    <div class="diffs" id="diffs"></div>
+    <div class="row">
+      <button class="btn" type="button" id="btn-replay">Replay this deal</button>
+    </div>
+    <p class="seedline" id="seedline"></p>
+  </div>
+</div>
+
+<div class="overlay" id="ov-result" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="result-h">
+    <p class="result-big" id="result-h"></p>
+    <p id="result-p"></p>
+    <div class="stats" id="result-stats"></div>
+    <p class="seedline" id="result-seed"></p>
+    <div class="row">
+      <button class="btn primary" type="button" id="btn-again">New deal</button>
+      <button class="btn" type="button" id="btn-retry">Replay this deal</button>
+      <button class="btn" type="button" data-close>Look at the board</button>
+    </div>
+  </div>
+</div>
+
+<script id="engine">
+/* ==========================================================================
+   Warden's Patience engine. Pure and deterministic: every function takes a
+   JSON state and returns a new one, so a seed always plays out the same way
+   and a test bot can run thousands of deals. Exposed as WardenEngine.
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var ELS = ['ember', 'dawn', 'tide', 'thorn'];
+  var EL_NAME = { ember: 'Ember', dawn: 'Dawn', tide: 'Tide', thorn: 'Thorn' };
+  var WARM = { ember: true, dawn: true, tide: false, thorn: false };
+  var LANES = 3, COLS = 7, TOP_FOUND = 10, SIEGE = 2, TURN_CAP = 80;
+  var LANE_NAME = ['left', 'middle', 'right'];
+
+  var KW = {
+    quick: 'Quick: strikes first in a clash. If that blow kills, it takes no damage back.',
+    overrun: 'Overrun: damage beyond what kills its opponent carries through.',
+    armored: 'Armored: takes 1 less damage from every hit and spell.',
+    volley: 'Volley: even when a guardian blocks it, it still hits your ward for 1 each clash.',
+    hex: 'Hex: when it arrives, deals 1 damage to each of your guardians.',
+    frenzy: 'Frenzy: gains 1 power after every clash.'
+  };
+
+  var SPELLS = {
+    ember: { name: 'Firebolt', text: 'Deal 3 damage to an invader, in a lane or at the gate.' },
+    dawn: { name: 'Mending', text: 'Restore 3 ward and heal all your guardians.' },
+    tide: { name: 'Undertow', text: 'Wash an invader back to the bottom of the Horde.' },
+    thorn: { name: 'Overgrowth', text: 'Give a guardian +1 power and +2 health, or plant a 2/2 Sapling in an open lane.' }
+  };
+
+  var GUARDIANS = {
+    'ember-11': { name: 'Cinder Knight', p: 3, h: 2, cost: [1, 1], kw: ['quick'], text: 'Quick.' },
+    'ember-12': { name: 'Pyre Oracle', p: 2, h: 3, cost: [1, 2], summon: 'pyre', text: 'On summon: 2 damage to the invader in its lane, or to the Margrave if the lane is clear.' },
+    'ember-13': { name: 'Ash Colossus', p: 6, h: 5, cost: [2, 3], kw: ['overrun'], text: 'Overrun: extra damage hits the Margrave.' },
+    'dawn-11': { name: 'Lantern Knight', p: 2, h: 4, cost: [1, 1], eor: 'lantern', text: 'After each clash: restore 1 ward.' },
+    'dawn-12': { name: 'Dawn Oracle', p: 1, h: 4, cost: [1, 2], summon: 'dawn', text: 'On summon: restore 4 ward and heal all your guardians.' },
+    'dawn-13': { name: 'Sun Colossus', p: 4, h: 7, cost: [2, 3], eor: 'sun', text: 'After each clash: heals fully.' },
+    'tide-11': { name: 'Reef Knight', p: 2, h: 3, cost: [1, 1], summon: 'reef', text: 'On summon: +2 draws this turn.' },
+    'tide-12': { name: 'Tide Oracle', p: 1, h: 3, cost: [1, 2], summon: 'tideo', text: 'On summon: the invader in its lane washes back to the bottom of the Horde.' },
+    'tide-13': { name: 'Deep Colossus', p: 5, h: 6, cost: [2, 3], kw: ['armored'], text: 'Armored.' },
+    'thorn-11': { name: 'Briar Knight', p: 3, h: 3, cost: [1, 1], text: 'Plain and sturdy.' },
+    'thorn-12': { name: 'Grove Oracle', p: 2, h: 3, cost: [1, 2], summon: 'grove', text: 'On summon: your other guardians get +1/+1.' },
+    'thorn-13': { name: 'Elder Colossus', p: 5, h: 5, cost: [2, 3], eor: 'grow', text: 'After each clash it survives: +1/+1.' }
+  };
+  var SAPLING = { name: 'Sapling', p: 2, h: 2 };
+
+  var INVADERS = {
+    imp: { name: 'Mire Imp', p: 1, h: 2, tier: 1 },
+    gnawer: { name: 'Gnawer', p: 2, h: 1, tier: 1 },
+    hound: { name: 'Ash Hound', p: 2, h: 2, tier: 1, kw: ['quick'] },
+    shambler: { name: 'Bog Shambler', p: 1, h: 4, tier: 1 },
+    skulker: { name: 'Skulker', p: 2, h: 2, tier: 1 },
+    archer: { name: 'Bone Archer', p: 2, h: 3, tier: 2, kw: ['volley'] },
+    ogre: { name: 'Ogre', p: 4, h: 4, tier: 2 },
+    hexwife: { name: 'Hexwife', p: 2, h: 3, tier: 2, kw: ['hex'] },
+    raider: { name: 'Raider', p: 3, h: 2, tier: 2, kw: ['quick'] },
+    shield: { name: 'Shieldbearer', p: 2, h: 5, tier: 2, kw: ['armored'] },
+    ghoul: { name: 'Ghoul', p: 2, h: 3, tier: 2, kw: ['frenzy'] },
+    golem: { name: 'Iron Golem', p: 4, h: 7, tier: 3, kw: ['armored'] },
+    wyrm: { name: 'Cinder Wyrm', p: 5, h: 5, tier: 3, kw: ['overrun'] },
+    herald: { name: 'Doom Herald', p: 3, h: 5, tier: 3, kw: ['frenzy'] },
+    troll: { name: 'Siege Troll', p: 5, h: 6, tier: 3 },
+    nightmare: { name: 'Nightmare', p: 4, h: 4, tier: 3, kw: ['quick'] }
+  };
+
+  var DIFFS = {
+    apprentice: { label: 'Apprentice', ward: 24, margrave: 20, draws: 5, blurb: '5 draws a turn. 24 ward against a Margrave with 20 life.' },
+    warden: { label: 'Warden', ward: 20, margrave: 24, draws: 4, blurb: '4 draws a turn. 20 ward against a Margrave with 24 life.' },
+    archmage: { label: 'Archmage', ward: 20, margrave: 28, draws: 3, blurb: '3 draws a turn. 20 ward against a Margrave with 28 life.' }
+  };
+
+  /* ---------- helpers ---------- */
+  function rngFrom(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffle(a, rnd) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function has(u, k) { return !!(u && u.kw && u.kw.indexOf(k) >= 0); }
+  function alive(u) { return u.h - u.dmg > 0; }
+  function total(ess) { var n = 0; for (var i = 0; i < ELS.length; i++) n += ess[ELS[i]]; return n; }
+  function log(s, msg, kind) { s.log.push({ t: s.turn, m: msg, k: kind || '' }); if (s.log.length > 160) s.log.splice(0, s.log.length - 160); }
+  function cardName(c) {
+    if (c.r >= 11) return GUARDIANS[c.el + '-' + c.r].name;
+    return c.r + ' of ' + EL_NAME[c.el];
+  }
+  function costOf(c) {
+    if (c.r >= 11) return GUARDIANS[c.el + '-' + c.r].cost;
+    if (c.r >= 2) return [1, 0];
+    return null;
+  }
+
+  /* ---------- setup ---------- */
+  function newGame(seed, diff, opts) {
+    seed = (seed >>> 0) || 1;
+    var d = DIFFS[diff] ? diff : 'warden';
+    var D = {}, key;
+    for (key in DIFFS[d]) D[key] = DIFFS[d][key];
+    D.calm = 1; D.acesUp = 1; D.perTier = [4, 4, 4];
+    if (opts) for (key in opts) D[key] = opts[key];
+    var rnd = rngFrom(seed);
+    var deck = [];
+    var low = D.acesUp ? 2 : 1;
+    ELS.forEach(function (el) { for (var r = low; r <= 13; r++) deck.push({ id: el + '-' + r, el: el, r: r, up: false }); });
+    shuffle(deck, rnd);
+    var tab = [], k = 0, c, row;
+    for (c = 0; c < COLS; c++) tab.push([]);
+    for (row = 0; row < COLS; row++) for (c = row; c < COLS; c++) { var card = deck[k++]; card.up = (c === row); tab[c].push(card); }
+    var keys = [], per = D.perTier || [4, 4, 4];
+    [1, 2, 3].forEach(function (tier) {
+      var ks = Object.keys(INVADERS).filter(function (x) { return INVADERS[x].tier === tier; });
+      keys = keys.concat(shuffle(ks, rnd).slice(0, per[tier - 1]));
+    });
+    // Each invader is marked with the lane it will march down. Every three
+    // invaders cover all three lanes once, in a shuffled order.
+    var horde = [], perm = [];
+    keys.forEach(function (key) {
+      if (!perm.length) perm = shuffle([0, 1, 2], rnd);
+      horde.push({ key: key, lane: perm.pop() });
+    });
+    var s = {
+      v: 1, seed: seed, diff: d, turn: 1, drawsPer: D.draws, drawsLeft: D.draws,
+      stock: deck.slice(k), waste: [], tab: tab,
+      found: { ember: low - 1, dawn: low - 1, tide: low - 1, thorn: low - 1 },
+      essence: { ember: D.startEss || 0, dawn: D.startEss || 0, tide: D.startEss || 0, thorn: D.startEss || 0 },
+      lanes: [{ g: null, i: null }, { g: null, i: null }, { g: null, i: null }],
+      gate: [], horde: horde, hordeTotal: horde.length, invH: D.invH || 0, invP: D.invP || 0, double: D.double || 0,
+      ward: D.ward, wardMax: D.ward, margrave: D.margrave, margraveMax: D.margrave, revealEss: D.revealEss || 0, essPerFound: D.essPerFound || 1,
+      burnt: [], fallen: [], uid: 0, over: false, result: null, reveals: 0,
+      stats: { founded: 0, cast: 0, summoned: 0, slain: 0, lost: 0 },
+      log: []
+    };
+    log(s, 'The Hollow Margrave\'s host comes over the ridge.', 'sep');
+    if (!D.calm) arrive(s);
+    return s;
+  }
+
+  function makeInvader(s, key, lane) {
+    var d = INVADERS[key];
+    return { uid: ++s.uid, key: key, lane: lane, name: d.name, p: d.p + (d.tier > 1 ? (s.invP || 0) : 0), h: d.h + (s.invH || 0), dmg: 0, kw: (d.kw || []).slice(), tier: d.tier };
+  }
+
+  function firstFree(s) { for (var l = 0; l < LANES; l++) if (!s.lanes[l].i) return l; return -1; }
+  function place(s, inv, lane) {
+    var l = lane == null ? firstFree(s) : (s.lanes[lane].i ? -1 : lane);
+    if (l < 0) { s.gate.push(inv); log(s, inv.name + ' finds the ' + LANE_NAME[lane] + ' lane held and waits at the gate.'); return; }
+    s.lanes[l].i = inv;
+    log(s, inv.name + (lane == null ? ' comes in from the gate to the ' : ' takes the ') + LANE_NAME[l] + ' lane.');
+    if (has(inv, 'hex')) {
+      var any = false;
+      s.lanes.forEach(function (ln) { if (ln.g) { damage(ln.g, 1); any = true; } });
+      if (any) log(s, inv.name + ' hexes your guardians for 1.');
+      cleanup(s);
+    }
+  }
+
+  // The newcomer marches down its marked lane if that lane is clear after the
+  // clash; otherwise it joins the back of the gate queue. Then the gate queue,
+  // front first, fills any lanes that are still clear, left to right.
+  function arrive(s) {
+    if (s.horde.length) {
+      var count = s.double && s.turn >= s.double ? 2 : 1;
+      for (var a = 0; a < count && s.horde.length; a++) { var nx = s.horde.shift(); place(s, makeInvader(s, nx.key, nx.lane), nx.lane); }
+    } else {
+      s.ward -= SIEGE; log(s, 'The Horde is spent. The Margrave\'s engines hit your ward for ' + SIEGE + '.', 'bad');
+    }
+    while (s.gate.length && firstFree(s) >= 0) place(s, s.gate.shift(), null);
+  }
+
+  /* ---------- damage ---------- */
+  function damage(u, n) { var d = Math.max(0, n - (has(u, 'armored') ? 1 : 0)); u.dmg += d; return d; }
+  function healWard(s, n) { var before = s.ward; s.ward = Math.min(s.wardMax, s.ward + n); return s.ward - before; }
+
+  function cleanup(s) {
+    for (var l = 0; l < LANES; l++) {
+      var ln = s.lanes[l];
+      if (ln.i && !alive(ln.i)) { log(s, ln.i.name + ' is destroyed.', 'good'); s.stats.slain++; ln.i = null; }
+      if (ln.g && !alive(ln.g)) { log(s, ln.g.name + ' falls.', 'bad'); s.stats.lost++; if (!ln.g.token) s.fallen.push(ln.g.id); ln.g = null; }
+    }
+    for (var j = s.gate.length - 1; j >= 0; j--) if (!alive(s.gate[j])) { log(s, s.gate[j].name + ' is destroyed at the gate.', 'good'); s.stats.slain++; s.gate.splice(j, 1); }
+  }
+
+  function checkEnd(s) {
+    if (s.over) return;
+    if (s.margrave <= 0) { s.margrave = 0; s.ward = Math.max(0, s.ward); s.over = true; s.result = 'win'; log(s, 'The Hollow Margrave falls. The fort holds.', 'sep'); }
+    else if (s.ward <= 0) { s.ward = 0; s.over = true; s.result = 'loss'; log(s, 'Your ward breaks. The fort is lost.', 'sep'); }
+  }
+
+  /* ---------- sources and legality ---------- */
+  function srcCard(s, src) {
+    if (!src) return null;
+    if (src.p === 'waste') return s.waste.length ? s.waste[s.waste.length - 1] : null;
+    if (src.p === 'tab') {
+      var col = s.tab[src.c]; if (!col) return null;
+      var c = col[src.i];
+      return c && c.up ? c : null;
+    }
+    return null;
+  }
+  function takeTop(s, src) {
+    if (src.p === 'waste') return s.waste.pop();
+    var card = s.tab[src.c].pop(); flipTop(s, src.c); return card;
+  }
+  function flipTop(s, c) {
+    var col = s.tab[c];
+    if (col.length && !col[col.length - 1].up) {
+      var c2 = col[col.length - 1];
+      c2.up = true; s.reveals++;
+      if (s.revealEss) { s.essence[c2.el] += s.revealEss; s.stats.revealed = (s.stats.revealed || 0) + 1; }
+    }
+  }
+  function canStack(card, onto) { return !!onto && onto.up && onto.r === card.r + 1 && WARM[onto.el] !== WARM[card.el]; }
+  function canFound(s, card) { return card.r <= TOP_FOUND && s.found[card.el] === card.r - 1 && s.burnt.indexOf(card.id) < 0; }
+  function canDrop(s, card, d) { var col = s.tab[d]; if (!col.length) return card.r === 13; return canStack(card, col[col.length - 1]); }
+  function validRun(col, i) {
+    if (!col[i] || !col[i].up) return false;
+    for (var j = i; j < col.length - 1; j++) if (!col[j + 1].up || !canStack(col[j + 1], col[j])) return false;
+    return true;
+  }
+  function canPay(s, el, cost) { return s.essence[el] >= cost[0] && total(s.essence) - cost[0] >= cost[1]; }
+  function pay(s, el, cost) {
+    s.essence[el] -= cost[0];
+    for (var n = 0; n < cost[1]; n++) {
+      var best = null;
+      for (var i = 0; i < ELS.length; i++) { var e = ELS[i]; if (s.essence[e] > 0 && (best === null || s.essence[e] > s.essence[best])) best = e; }
+      s.essence[best]--;
+    }
+  }
+  function spellTargets(s, el) {
+    var t = [], l;
+    if (el === 'ember' || el === 'tide') {
+      for (l = 0; l < LANES; l++) if (s.lanes[l].i) t.push({ k: 'invader', lane: l });
+      for (l = 0; l < s.gate.length; l++) t.push({ k: 'gate', idx: l });
+    } else if (el === 'dawn') t.push({ k: 'ward' });
+    else for (l = 0; l < LANES; l++) t.push(s.lanes[l].g ? { k: 'guardian', lane: l } : { k: 'slot', lane: l });
+    return t;
+  }
+
+  function srcKey(src) { return src.p === 'waste' ? 'w' : 't' + src.c + '.' + src.i; }
+  function tgtKey(t) { return t.k + (t.lane != null ? t.lane : '') + (t.idx != null ? '#' + t.idx : ''); }
+  function moveKey(m) {
+    switch (m.t) {
+      case 'draw': case 'recycle': case 'end': return m.t;
+      case 'move': return 'move:' + srcKey(m.src) + '>' + (m.dst.p === 'found' ? 'f' : 't' + m.dst.c);
+      case 'cast': return 'cast:' + srcKey(m.src) + '>' + tgtKey(m.tgt);
+      case 'summon': return 'summon:' + srcKey(m.src) + '>' + m.lane;
+    }
+    return '?';
+  }
+
+  function legalMoves(s) {
+    if (s.over) return [];
+    var mv = [], c, i, d, l;
+    if (s.stock.length && s.drawsLeft > 0) mv.push({ t: 'draw' });
+    if (!s.stock.length && s.waste.length) mv.push({ t: 'recycle' });
+    var tops = [];
+    if (s.waste.length) tops.push({ p: 'waste' });
+    for (c = 0; c < COLS; c++) { var col = s.tab[c]; if (col.length && col[col.length - 1].up) tops.push({ p: 'tab', c: c, i: col.length - 1 }); }
+    tops.forEach(function (src) {
+      var card = srcCard(s, src);
+      if (canFound(s, card)) mv.push({ t: 'move', src: src, dst: { p: 'found' } });
+      if (card.r >= 2 && card.r <= 10 && canPay(s, card.el, [1, 0])) spellTargets(s, card.el).forEach(function (tgt) { mv.push({ t: 'cast', src: src, tgt: tgt }); });
+      if (card.r >= 11 && canPay(s, card.el, GUARDIANS[card.el + '-' + card.r].cost)) for (l = 0; l < LANES; l++) if (!s.lanes[l].g) mv.push({ t: 'summon', src: src, lane: l });
+    });
+    if (s.waste.length) { var w = s.waste[s.waste.length - 1]; for (d = 0; d < COLS; d++) if (canDrop(s, w, d)) mv.push({ t: 'move', src: { p: 'waste' }, dst: { p: 'tab', c: d } }); }
+    for (c = 0; c < COLS; c++) {
+      var cc = s.tab[c];
+      for (i = 0; i < cc.length; i++) {
+        if (!validRun(cc, i)) continue;
+        for (d = 0; d < COLS; d++) if (d !== c && canDrop(s, cc[i], d)) mv.push({ t: 'move', src: { p: 'tab', c: c, i: i }, dst: { p: 'tab', c: d } });
+      }
+    }
+    mv.push({ t: 'end' });
+    return mv;
+  }
+
+  /* ---------- actions ---------- */
+  function applyMove(state, m) {
+    var keys = {};
+    legalMoves(state).forEach(function (x) { keys[moveKey(x)] = true; });
+    if (!keys[moveKey(m)]) throw new Error('Illegal move: ' + moveKey(m));
+    var s = clone(state);
+    switch (m.t) {
+      case 'draw': var dc = s.stock.pop(); dc.up = true; s.waste.push(dc); s.drawsLeft--; s.reveals++; break;
+      case 'recycle': s.stock = s.waste.reverse().map(function (x) { x.up = false; return x; }); s.waste = []; log(s, 'You turn the waste back over.'); break;
+      case 'move': doMove(s, m); break;
+      case 'cast': doCast(s, m); break;
+      case 'summon': doSummon(s, m); break;
+      case 'end': doEnd(s); break;
+    }
+    checkEnd(s);
+    return s;
+  }
+
+  function doMove(s, m) {
+    if (m.dst.p === 'found') {
+      var card = takeTop(s, m.src);
+      s.found[card.el] = card.r; s.essence[card.el] += s.essPerFound; s.stats.founded++;
+      log(s, cardName(card) + ' goes to its foundation: +1 ' + EL_NAME[card.el] + ' essence.');
+      return;
+    }
+    var run;
+    if (m.src.p === 'waste') run = [s.waste.pop()];
+    else { run = s.tab[m.src.c].splice(m.src.i); flipTop(s, m.src.c); }
+    for (var i = 0; i < run.length; i++) s.tab[m.dst.c].push(run[i]);
+  }
+
+  function targetUnit(s, t) { return t.k === 'gate' ? s.gate[t.idx] : s.lanes[t.lane].i; }
+
+  function doCast(s, m) {
+    var card = takeTop(s, m.src);
+    pay(s, card.el, [1, 0]);
+    s.burnt.push(card.id); s.stats.cast++;
+    var sp = SPELLS[card.el], t = m.tgt, n;
+    if (card.el === 'ember') {
+      var inv = targetUnit(s, t); n = damage(inv, 3); log(s, 'Firebolt (' + cardName(card) + ') hits ' + inv.name + ' for ' + n + '.', 'good');
+    } else if (card.el === 'dawn') {
+      n = healWard(s, 3);
+      s.lanes.forEach(function (ln) { if (ln.g) ln.g.dmg = 0; });
+      log(s, 'Mending (' + cardName(card) + ') restores ' + n + ' ward and heals your guardians.', 'good');
+    } else if (card.el === 'tide') {
+      var u = targetUnit(s, t);
+      if (t.k === 'gate') s.gate.splice(t.idx, 1); else s.lanes[t.lane].i = null;
+      s.horde.push({ key: u.key, lane: t.k === 'gate' ? u.lane : t.lane });
+      log(s, 'Undertow (' + cardName(card) + ') washes ' + u.name + ' back to the bottom of the Horde.', 'good');
+    } else {
+      if (t.k === 'guardian') { var g = s.lanes[t.lane].g; g.p += 1; g.h += 2; log(s, 'Overgrowth (' + cardName(card) + ') gives ' + g.name + ' +1/+2.', 'good'); }
+      else { s.lanes[t.lane].g = { id: 'sapling-' + (++s.uid), uid: s.uid, el: 'thorn', r: 0, name: SAPLING.name, p: SAPLING.p, h: SAPLING.h, dmg: 0, kw: [], eor: null, token: true }; log(s, 'Overgrowth (' + cardName(card) + ') plants a Sapling in the ' + LANE_NAME[t.lane] + ' lane.', 'good'); }
+    }
+    void sp;
+    cleanup(s);
+  }
+
+  function doSummon(s, m) {
+    var card = takeTop(s, m.src);
+    var def = GUARDIANS[card.el + '-' + card.r];
+    pay(s, card.el, def.cost);
+    var g = { id: card.id, uid: ++s.uid, el: card.el, r: card.r, name: def.name, p: def.p, h: def.h, dmg: 0, kw: (def.kw || []).slice(), eor: def.eor || null, token: false };
+    var ln = s.lanes[m.lane];
+    ln.g = g; s.stats.summoned++;
+    log(s, def.name + ' takes the ' + LANE_NAME[m.lane] + ' lane.', 'good');
+    if (def.summon === 'pyre') {
+      if (ln.i) { var n = damage(ln.i, 2); log(s, def.name + ' scorches ' + ln.i.name + ' for ' + n + '.', 'good'); }
+      else { s.margrave -= 2; log(s, def.name + ' scorches the Margrave for 2.', 'good'); }
+    } else if (def.summon === 'dawn') {
+      var h = healWard(s, 4); s.lanes.forEach(function (x) { if (x.g) x.g.dmg = 0; });
+      log(s, def.name + ' restores ' + h + ' ward and heals your guardians.', 'good');
+    } else if (def.summon === 'reef') {
+      s.drawsLeft += 2; log(s, def.name + ' brings in the tide: +2 draws this turn.', 'good');
+    } else if (def.summon === 'tideo') {
+      if (ln.i) { s.horde.push({ key: ln.i.key, lane: m.lane }); log(s, def.name + ' washes ' + ln.i.name + ' back to the bottom of the Horde.', 'good'); ln.i = null; }
+    } else if (def.summon === 'grove') {
+      s.lanes.forEach(function (x) { if (x.g && x.g !== g) { x.g.p++; x.g.h++; } });
+      log(s, def.name + ' gives your other guardians +1/+1.', 'good');
+    }
+    cleanup(s);
+  }
+
+  function clashLane(s, l) {
+    var ln = s.lanes[l], g = ln.g, inv = ln.i;
+    if (g && inv) {
+      var gq = has(g, 'quick'), iq = has(inv, 'quick');
+      var gHit = function () {
+        var rem = inv.h - inv.dmg, d = damage(inv, g.p);
+        log(s, g.name + ' hits ' + inv.name + ' for ' + d + '.');
+        if (has(g, 'overrun') && d > rem) { s.margrave -= d - rem; log(s, g.name + ' overruns: ' + (d - rem) + ' to the Margrave.', 'good'); }
+      };
+      var iHit = function () {
+        var rem = g.h - g.dmg, d = damage(g, inv.p);
+        log(s, inv.name + ' hits ' + g.name + ' for ' + d + '.');
+        if (has(inv, 'overrun') && d > rem) { s.ward -= d - rem; log(s, inv.name + ' overruns: ' + (d - rem) + ' to your ward.', 'bad'); }
+      };
+      if (gq && !iq) { gHit(); if (alive(inv)) iHit(); }
+      else if (iq && !gq) { iHit(); if (alive(g)) gHit(); }
+      else { gHit(); iHit(); }
+      if (has(inv, 'volley')) { s.ward -= 1; log(s, inv.name + ' looses a volley at your ward for 1.', 'bad'); }
+      cleanup(s);
+    } else if (inv) {
+      s.ward -= inv.p; log(s, inv.name + ' hits your ward for ' + inv.p + '.', 'bad');
+    } else if (g) {
+      s.margrave -= g.p; log(s, g.name + ' strikes the Margrave for ' + g.p + '.', 'good');
+    }
+  }
+
+  function doEnd(s) {
+    log(s, 'Clash, turn ' + s.turn, 'sep');
+    for (var l = 0; l < LANES; l++) { clashLane(s, l); checkEnd(s); if (s.over) return; }
+    if (s.gate.length) { s.ward -= s.gate.length; log(s, 'Arrows from the gate hit your ward for ' + s.gate.length + '.', 'bad'); }
+    checkEnd(s); if (s.over) return;
+    s.lanes.forEach(function (ln) {
+      var g = ln.g;
+      if (g && g.eor === 'lantern') { var n = healWard(s, 1); if (n) log(s, g.name + ' restores 1 ward.', 'good'); }
+      if (g && g.eor === 'sun' && g.dmg) { g.dmg = 0; log(s, g.name + ' heals fully.', 'good'); }
+      if (g && g.eor === 'grow') { g.p++; g.h++; log(s, g.name + ' grows to ' + g.p + '/' + g.h + '.', 'good'); }
+      if (ln.i && has(ln.i, 'frenzy')) { ln.i.p++; log(s, ln.i.name + ' works into a frenzy: ' + ln.i.p + ' power.', 'bad'); }
+    });
+    checkEnd(s); if (s.over) return;
+    arrive(s);
+    cleanup(s);
+    checkEnd(s); if (s.over) return;
+    s.turn++; s.drawsLeft = s.drawsPer;
+    if (s.turn > TURN_CAP) { s.over = true; s.result = 'loss'; log(s, 'The siege outlasts you. The fort is lost.', 'sep'); }
+  }
+
+  function score(s) {
+    var base = s.stats.founded * 5 + s.stats.slain * 10 + (s.margraveMax - Math.max(0, s.margrave)) * 5;
+    if (s.result === 'win') base += 500 + s.ward * 20 + Math.max(0, 30 - s.turn) * 15;
+    return base;
+  }
+
+  function cardCount(s) {
+    var n = s.stock.length + s.waste.length + s.burnt.length + s.fallen.length;
+    s.tab.forEach(function (col) { n += col.length; });
+    ELS.forEach(function (e) { n += s.found[e]; });
+    s.lanes.forEach(function (ln) { if (ln.g && !ln.g.token) n++; });
+    return n;
+  }
+
+  root.WardenEngine = {
+    ELS: ELS, EL_NAME: EL_NAME, WARM: WARM, LANES: LANES, COLS: COLS, TOP_FOUND: TOP_FOUND, LANE_NAME: LANE_NAME,
+    KW: KW, SPELLS: SPELLS, GUARDIANS: GUARDIANS, INVADERS: INVADERS, DIFFS: DIFFS, SAPLING: SAPLING,
+    newGame: newGame, legalMoves: legalMoves, applyMove: applyMove, moveKey: moveKey, srcKey: srcKey,
+    isOver: function (s) { return !!s.over; }, score: score, cardName: cardName, costOf: costOf,
+    canPay: canPay, canFound: canFound, validRun: validRun, spellTargets: spellTargets, cardCount: cardCount
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<script>
+/* ==========================================================================
+   Interface. Renders the state, turns taps into engine moves, keeps undo
+   (until hidden information is revealed), and saves the game locally.
+   ========================================================================== */
+(function () {
+  'use strict';
+  var E = window.WardenEngine;
+  var STORE = 'wardens-patience-v1';
+  var HINTS = 'wardens-patience-hints-v1';
+  var $ = function (id) { return document.getElementById(id); };
+
+  var S = null;           // game state
+  var sel = null;         // selected source {p:'waste'} | {p:'tab', c, i}
+  var look = null;        // inspected thing key, e.g. 'inv-1', 'grd-0', 'margrave', 'gate-0', 'ward'
+  var undo = [];
+  var targets = {};       // target key -> move
+  var targetKind = {};    // target key -> 'move' | 'magic'
+  var seenUnits = {};     // uid -> true, for entry animation
+  var freshLog = 0;       // log length before last action
+  var hintsSeen = {};
+
+  function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
+  function load(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function glyph(el, cls) { return '<svg class="' + (cls || '') + '" aria-hidden="true"><use href="#g-' + el + '"/></svg>'; }
+  function icon(name, cls) { return '<svg class="' + (cls || '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; }
+  function capital(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+
+  function costHTML(el, cost) {
+    var h = '<span class="cost" aria-label="cost ' + cost[0] + ' ' + E.EL_NAME[el] + (cost[1] ? ' plus ' + cost[1] + ' any' : '') + '">';
+    for (var i = 0; i < cost[0]; i++) h += '<span class="pip e-' + el + '">' + glyph(el) + '</span>';
+    if (cost[1]) h += '<span class="pip">' + cost[1] + '</span>';
+    return h + '</span>';
+  }
+
+  /* ---------- game lifecycle ---------- */
+  function randomSeed() { return 1 + Math.floor(Math.random() * 999999); }
+  function parseHash() {
+    var m = /^#deal-(\d{1,9})(?:-(apprentice|warden|archmage))?$/.exec(location.hash || '');
+    return m ? { seed: +m[1], diff: m[2] || 'warden' } : null;
+  }
+  function setHash() {
+    try { history.replaceState(null, '', '#deal-' + S.seed + '-' + S.diff); } catch (e) { /* ignore */ }
+  }
+  function newDeal(seed, diff) {
+    S = E.newGame(seed, diff);
+    sel = null; look = null; undo = []; seenUnits = {}; freshLog = 0;
+    markSeen();
+    closeAll();
+    setHash(); save(); render();
+  }
+  function save() { store(STORE, { state: S, undo: undo.slice(-12) }); }
+
+  function markSeen() {
+    S.lanes.forEach(function (ln) { if (ln.g) seenUnits[ln.g.uid] = true; if (ln.i) seenUnits[ln.i.uid] = true; });
+  }
+
+  function act(move) {
+    var before = S, next;
+    try { next = E.applyMove(S, move); } catch (e) { toast('That move is not allowed.'); return; }
+    freshLog = before.log.length;
+    if (next.reveals !== before.reveals || move.t === 'end') undo = [];
+    else { undo.push(before); if (undo.length > 60) undo.shift(); }
+    S = next; sel = null;
+    if (move.t !== 'end') look = null;
+    save();
+    render();
+    effects(before, S, move);
+    hintAfter(before, S, move);
+    if (S.over) setTimeout(showResult, move.t === 'end' ? 900 : 500);
+  }
+
+  function doUndo() {
+    if (!undo.length) return;
+    S = undo.pop(); sel = null; look = null; freshLog = S.log.length;
+    save(); render();
+  }
+
+  /* ---------- targets ---------- */
+  function sameSrc(a, b) { return a && b && a.p === b.p && (a.p === 'waste' || (a.c === b.c && a.i === b.i)); }
+  function movesFrom(src) {
+    return E.legalMoves(S).filter(function (m) { return m.src && sameSrc(m.src, src); });
+  }
+  function targetKeyOf(m, card) {
+    if (m.t === 'move') return m.dst.p === 'found' ? 'found-' + card.el : 'col-' + m.dst.c;
+    if (m.t === 'summon') return 'grd-' + m.lane;
+    var t = m.tgt;
+    if (t.k === 'invader') return 'inv-' + t.lane;
+    if (t.k === 'gate') return 'gate-' + t.idx;
+    if (t.k === 'margrave') return 'margrave';
+    if (t.k === 'ward') return 'ward';
+    return 'grd-' + t.lane;
+  }
+  function computeTargets() {
+    targets = {}; targetKind = {};
+    if (!sel || S.over) return;
+    var card = selCard(); if (!card) { sel = null; return; }
+    movesFrom(sel).forEach(function (m) {
+      var k = targetKeyOf(m, card);
+      targets[k] = m; targetKind[k] = (m.t === 'move') ? 'move' : 'magic';
+    });
+  }
+  function selCard() {
+    if (!sel) return null;
+    if (sel.p === 'waste') return S.waste[S.waste.length - 1] || null;
+    var col = S.tab[sel.c]; var c = col && col[sel.i];
+    return c && c.up ? c : null;
+  }
+  function tcls(k) { return targetKind[k] === 'move' ? ' t-move' : targetKind[k] === 'magic' ? ' t-magic' : ''; }
+
+  /* ---------- rendering ---------- */
+  function cardFace(card, extra, attrs, style) {
+    if (!card.up) return '<span class="card back' + (extra || '') + '"' + (style ? ' style="' + style + '"' : '') + ' aria-hidden="true"></span>';
+    var warm = E.WARM[card.el] ? 'warm' : 'cool';
+    var face = card.r >= 11;
+    var label = E.cardName(card) + (face ? ', ' + card.r + ' of ' + E.EL_NAME[card.el] + ', guardian' : (card.r >= 2 ? ', spell ' + E.SPELLS[card.el].name : ''));
+    var h = '<button type="button" class="card ' + warm + ' e-' + card.el + (face ? ' face' : '') + (extra || '') + '"' + (attrs || '') + (style ? ' style="' + style + '"' : '') + ' aria-label="' + esc(label) + '">';
+    h += '<span class="rk">' + card.r + '</span>' + glyph(card.el, 'gl');
+    if (face) {
+      var g = E.GUARDIANS[card.el + '-' + card.r];
+      h += '<span class="crest' + (card.r === 13 ? ' long' : '') + '">' + (card.r === 11 ? 'Knight' : card.r === 12 ? 'Oracle' : 'Colossus') + '</span>';
+      h += '<span class="pt">' + g.p + '/' + g.h + '</span>';
+    } else {
+      h += glyph(card.el, 'mid');
+    }
+    return h + '</button>';
+  }
+
+  // Where the next invader will end up if the turn ended now. The clash is
+  // deterministic, so the forecast simulates it rather than guessing.
+  var fc = null;
+  function forecast() {
+    fc = null;
+    var nx = S.horde[0];
+    if (!nx || S.over) return;
+    try {
+      var sim = E.applyMove(S, { t: 'end' }), uid = S.uid + 1, l;
+      for (l = 0; l < E.LANES; l++) if (sim.lanes[l].i && sim.lanes[l].i.uid === uid) { fc = { lane: l }; return; }
+      for (l = 0; l < sim.gate.length; l++) if (sim.gate[l].uid === uid) { fc = { gate: true }; return; }
+      fc = { ends: sim.result || 'none' };
+    } catch (e) { fc = null; }
+  }
+  function fcText() {
+    if (!fc) return '';
+    if (fc.lane != null) return 'to the ' + E.LANE_NAME[fc.lane] + ' lane';
+    if (fc.gate) return 'to the gate';
+    return '';
+  }
+
+  function render() {
+    forecast();
+    computeTargets();
+    renderFoe(); renderLanes(); renderMe(); renderPiles(); renderTableau(); renderInsp(); renderLog();
+    markSeen();
+  }
+
+  function renderFoe() {
+    var pct = Math.max(0, S.margrave) / S.margraveMax * 100;
+    var h = '<button type="button" class="margrave' + tcls('margrave') + '" data-k="margrave" aria-label="Hollow Margrave, ' + S.margrave + ' life">' +
+      icon('crown') + '<span class="mname">Hollow Margrave</span><span class="mlife" id="m-life">' + Math.max(0, S.margrave) + '</span>' +
+      '<span class="bar"><i style="width:' + pct.toFixed(1) + '%"></i></span></button>';
+    h += '<div class="horde">';
+    var nx = S.horde[0];
+    if (nx) {
+      var d = E.INVADERS[nx.key], where = fcText();
+      h += '<button type="button" class="nextchip" data-k="next">Next: <b>' + esc(d.name) + '</b> ' + nextStats(nx) + (where ? ', ' + where : '') + '</button>';
+    } else h += '<span class="spent">The Horde is spent</span>';
+    h += '<span><b>' + S.horde.length + '</b> to come</span>';
+    if (S.gate.length) {
+      h += '<span>Gate:</span><span class="gate">';
+      S.gate.forEach(function (u, j) { h += '<button type="button" class="gchip' + tcls('gate-' + j) + '" data-k="gate-' + j + '">' + esc(u.name) + ' ' + u.p + '/' + (u.h - u.dmg) + '</button>'; });
+      h += '</span>';
+    }
+    h += '</div>';
+    $('foe').innerHTML = h;
+  }
+
+  function nextStats(nx) {
+    var d = E.INVADERS[nx.key];
+    return (d.p + (d.tier > 1 ? (S.invP || 0) : 0)) + '/' + (d.h + (S.invH || 0));
+  }
+
+  function unitHTML(u, side, k, lane) {
+    var cls = 'unit ' + (side === 'foe' ? 'foe-u' : 'ally-u') + tcls(k) + (seenUnits[u.uid] ? '' : ' enter') + (look === k ? ' t-look' : '');
+    var cur = u.h - u.dmg;
+    var base = side === 'ally' && !u.token ? E.GUARDIANS[u.id] : side === 'foe' ? E.INVADERS[u.key] : E.SAPLING;
+    var baseH = side === 'foe' ? base.h + (S.invH || 0) : base.h;
+    var pCls = u.p > base.p ? ' class="buff"' : '';
+    var hCls = u.dmg ? ' class="hurt"' : (u.h > baseH ? ' class="buff"' : '');
+    var kw = (u.kw || []).map(capital).join(' · ');
+    if (side === 'ally' && u.eor) kw = kw || (u.eor === 'lantern' ? 'Mends ward' : u.eor === 'sun' ? 'Self-heals' : 'Grows');
+    var label = u.name + ', ' + u.p + ' power, ' + cur + ' of ' + u.h + ' health' + (kw ? ', ' + kw : '');
+    return '<button type="button" class="' + cls + '" data-k="' + k + '" aria-label="' + esc(label) + '">' +
+      '<span class="u-name">' + esc(u.name) + '</span><span class="u-kw">' + (side === 'ally' && !u.token ? glyph(u.el) : '') + esc(kw || ' ') + '</span>' +
+      '<span class="u-stats"><span' + pCls + '>' + icon('sword') + u.p + '</span><span' + hCls + '>' + icon('heart') + cur + (u.dmg ? '<small>/' + u.h + '</small>' : '') + '</span></span></button>';
+  }
+
+  function renderLanes() {
+    var h = '';
+    for (var l = 0; l < E.LANES; l++) {
+      var ln = S.lanes[l];
+      h += '<div class="lane">';
+      var nxt = S.horde[0] && fc && fc.lane === l && !ln.i ? S.horde[0] : null;
+      h += ln.i ? unitHTML(ln.i, 'foe', 'inv-' + l, l) : '<button type="button" class="unit empty' + (nxt ? ' incoming' : '') + '" data-k="inv-' + l + '">' + (nxt ? 'Next here:<br>' + esc(E.INVADERS[nxt.key].name) + ' ' + nextStats(nxt) : 'Clear') + '</button>';
+      h += ln.g ? unitHTML(ln.g, 'ally', 'grd-' + l, l) : '<button type="button" class="unit empty' + tcls('grd-' + l) + '" data-k="grd-' + l + '">Open lane</button>';
+      h += '</div>';
+    }
+    $('lanes').innerHTML = h;
+  }
+
+  function renderMe() {
+    var card = selCard(), need = null;
+    if (card) need = E.costOf(card);
+    var h = '<button type="button" class="ward' + tcls('ward') + '" data-k="ward" aria-label="Your ward, ' + S.ward + ' of ' + S.wardMax + '">' + icon('shield') + '<span class="wl">Ward</span> <b id="w-life">' + S.ward + '</b></button>';
+    h += '<div class="ess" aria-label="Essence">';
+    E.ELS.forEach(function (el) {
+      var n = S.essence[el];
+      var needs = need && card.el === el && n < need[0];
+      h += '<span class="echip e-' + el + (n ? '' : ' zero') + (needs ? ' need' : '') + '" id="ess-' + el + '" title="' + E.EL_NAME[el] + ' essence" aria-label="' + n + ' ' + E.EL_NAME[el] + ' essence">' + glyph(el) + n + '</span>';
+    });
+    h += '</div><span class="spacer"></span>';
+    var urge = !S.over && S.drawsLeft === 0 && !anyProductive();
+    h += '<button type="button" class="btn primary' + (urge ? ' urge' : '') + '" id="btn-end"' + (S.over ? ' disabled' : '') + ' title="End turn (E)">End turn</button>';
+    $('me').innerHTML = h;
+  }
+
+  function anyProductive() {
+    return E.legalMoves(S).some(function (m) { return m.t === 'move' && m.dst.p === 'found'; });
+  }
+
+  function renderPiles() {
+    var h = '';
+    var drawTxt = S.stock.length ? S.drawsLeft + (S.drawsLeft === 1 ? ' draw' : ' draws') : 'turn over';
+    h += '<div class="pile" data-k="stock">';
+    if (S.stock.length) h += '<button type="button" class="card back" data-k="stock" style="cursor:pointer" aria-label="Stock, ' + S.stock.length + ' cards, ' + drawTxt + ' left"></button><span class="count">' + S.stock.length + '</span>';
+    else h += '<button type="button" class="pile slot" data-k="stock" aria-label="Empty stock. Tap to turn the waste over">' + (S.waste.length ? '&#8635;' : '') + '</button>';
+    if (S.stock.length) h += '<span class="draws' + (S.drawsLeft ? '' : ' none') + '">' + S.drawsLeft + (S.drawsLeft === 1 ? ' draw' : ' draws') + '</span>';
+    h += '</div>';
+    h += '<div class="pile" data-k="waste">';
+    if (S.waste.length) {
+      var w = S.waste[S.waste.length - 1];
+      h += cardFace(w, sel && sel.p === 'waste' ? ' sel' : '', ' data-k="waste"');
+    } else h += '<span class="pile slot" aria-hidden="true"></span>';
+    h += '</div><div class="pile undo-slot"><button type="button" class="btn undo" id="btn-undo"' + (undo.length && !S.over ? '' : ' disabled') + ' title="Undo (U)" aria-label="Undo">&#8630;<span>Undo</span></button></div>';
+    E.ELS.forEach(function (el) {
+      var r = S.found[el], k = 'found-' + el;
+      h += '<div class="pile" data-k="' + k + '">';
+      if (r) h += cardFace({ el: el, r: r, up: true }, tcls(k), ' data-k="' + k + '"');
+      else h += '<button type="button" class="pile slot' + tcls(k) + '" data-k="' + k + '" aria-label="' + E.EL_NAME[el] + ' foundation, empty">' + glyph(el) + '</button>';
+      h += '</div>';
+    });
+    $('piles').innerHTML = h;
+  }
+
+  function colLayout(col) {
+    var ch = cwPx * 1.4;
+    var down = Math.round(ch * 0.16), up = Math.round(ch * 0.3);
+    var nd = 0, nu = 0;
+    col.forEach(function (c) { if (c.up) nu++; else nd++; });
+    var maxH = window.innerWidth >= 940 ? Math.max(420, window.innerHeight - 220) : Math.max(260, ch * 4.6);
+    var need = ch + nd * down + Math.max(0, nu - 1) * up;
+    if (need > maxH && nu > 1) up = Math.max(Math.round(ch * 0.19), Math.floor((maxH - ch - nd * down) / (nu - 1)));
+    return { down: down, up: up };
+  }
+
+  function renderTableau() {
+    var h = '';
+    for (var c = 0; c < E.COLS; c++) {
+      var col = S.tab[c], k = 'col-' + c;
+      var L = colLayout(col), y = 0, inner = '';
+      var selRun = sel && sel.p === 'tab' && sel.c === c ? sel.i : -1;
+      col.forEach(function (card, i) {
+        var extra = (i === selRun ? ' sel' : (selRun >= 0 && i > selRun ? ' sel-run' : ''));
+        if (i === col.length - 1 && targetKind[k]) extra += tcls(k);
+        inner += cardFace(card, extra, card.up ? ' data-k="card-' + c + '-' + i + '"' : '', 'top:' + y + 'px;z-index:' + (i + 1));
+        y += card.up ? L.up : L.down;
+      });
+      var height = col.length ? (y - (col[col.length - 1].up ? L.up : L.down) + cwPx * 1.4) : cwPx * 1.4;
+      h += '<div class="col' + (col.length ? '' : ' emptycol' + tcls(k)) + '" data-k="' + k + '" style="height:' + Math.ceil(height) + 'px">' + inner + '</div>';
+    }
+    $('tableau').innerHTML = h;
+  }
+
+  function unitInfo(k) {
+    var lane, u;
+    if (k === 'margrave') return '<div class="i-sub">The enemy</div><div class="i-title">Hollow Margrave</div><p>' + Math.max(0, S.margrave) + ' of ' + S.margraveMax + ' life. Only your guardians can hurt it: a guardian in a lane with no invader strikes it at the clash. ' + S.horde.length + ' invaders still to come.</p>';
+    if (k === 'next') {
+      var nx = S.horde[0]; if (!nx) return '<div class="i-title">The Horde is spent</div><p>The Margrave\'s engines now hit your ward for 2 every clash.</p>';
+      var d = E.INVADERS[nx.key];
+      var fate = !fc ? '' : fc.lane != null
+        ? (fc.lane === nx.lane ? 'If you end the turn now, it takes the ' + E.LANE_NAME[fc.lane] + ' lane after the clash.' : 'Its ' + E.LANE_NAME[nx.lane] + ' lane will still be held, so if you end the turn now it comes in through the gate to the ' + E.LANE_NAME[fc.lane] + ' lane.')
+        : fc.gate ? 'Its ' + E.LANE_NAME[nx.lane] + ' lane will still be held after the clash, so if you end the turn now it waits at the gate.'
+        : 'The clash would end the game before it arrives.';
+      return '<div class="i-sub">Next invader, tier ' + d.tier + ', marked for the ' + E.LANE_NAME[nx.lane] + ' lane</div><div class="i-title">' + esc(d.name) + ' <span>' + nextStats(nx) + '</span></div><p>' + fate + ' Summons and spells this turn can change that.' + kwText({ kw: d.kw || [] }) + '</p>';
+    }
+    if (k === 'ward') return '<div class="i-sub">You</div><div class="i-title">Your ward</div><p>' + S.ward + ' of ' + S.wardMax + '. Invaders in lanes without a guardian hit it during the clash.</p>';
+    if (/^gate-/.test(k)) { u = S.gate[+k.split('-')[1]]; if (!u) return ''; return invInfo(u, 'At the gate. It shoots your ward for 1 each clash and enters the first lane that clears.'); }
+    lane = +k.split('-')[1];
+    if (/^inv-/.test(k)) { u = S.lanes[lane].i; return u ? invInfo(u, 'In the ' + E.LANE_NAME[lane] + ' lane.') : '<div class="i-title">Clear lane</div><p>No invader here. A guardian in this lane strikes the Margrave at the clash.</p>'; }
+    if (/^grd-/.test(k)) {
+      u = S.lanes[lane].g;
+      if (!u) return '<div class="i-title">Open lane</div><p>Summon a guardian (a card 11 to 13) here. ' + (S.lanes[lane].i ? 'It will fight the invader in this lane.' : 'With no invader in the lane, it strikes the Margrave.') + '</p>';
+      var def = u.token ? { text: 'A token grown by Overgrowth.' } : E.GUARDIANS[u.id];
+      return '<div class="i-sub">Your guardian' + (u.token ? '' : ', ' + u.r + ' of ' + E.EL_NAME[u.el]) + '</div><div class="i-title">' + (u.token ? '' : glyph(u.el)) + esc(u.name) + ' <span>' + u.p + '/' + (u.h - u.dmg) + '</span></div><p>' + esc(def.text) + kwText(u) + '</p>';
+    }
+    return '';
+  }
+  function invInfo(u, where) {
+    return '<div class="i-sub">Invader, tier ' + u.tier + '</div><div class="i-title">' + esc(u.name) + ' <span>' + u.p + '/' + (u.h - u.dmg) + '</span></div><p>' + esc(where) + kwText(u) + '</p>';
+  }
+  function kwText(u) { return (u.kw || []).map(function (k) { return ' ' + esc(E.KW[k]); }).join(''); }
+
+  function renderInsp() {
+    var h = '';
+    var card = selCard();
+    if (card) {
+      var ms = movesFrom(sel);
+      var canMove = ms.some(function (m) { return m.t === 'move' && m.dst.p === 'tab'; });
+      var canFound = ms.some(function (m) { return m.t === 'move' && m.dst.p === 'found'; });
+      var canCast = ms.some(function (m) { return m.t === 'cast'; });
+      var canSum = ms.some(function (m) { return m.t === 'summon'; });
+      var isTop = sel.p === 'waste' || sel.i === S.tab[sel.c].length - 1;
+      var run = sel.p === 'tab' ? S.tab[sel.c].length - sel.i : 1;
+      var dos = [];
+      if (card.r >= 11) {
+        var g = E.GUARDIANS[card.el + '-' + card.r];
+        h += '<div class="i-sub">Guardian, ' + card.r + ' of ' + E.EL_NAME[card.el] + '</div><div class="i-title">' + glyph(card.el) + esc(g.name) + ' <span>' + g.p + '/' + g.h + '</span> ' + costHTML(card.el, g.cost) + '</div>';
+        h += '<p>' + esc(g.text) + (g.kw ? g.kw.map(function (k) { return ' ' + esc(E.KW[k].split(':')[1] || ''); }).join('') : '') + '</p>';
+        if (canSum) dos.push('tap a pink lane to summon it');
+        else if (isTop) dos.push(E.canPay(S, card.el, g.cost) ? 'every lane already has a guardian' : 'needs more essence to summon');
+      } else if (card.r >= 2) {
+        var sp = E.SPELLS[card.el];
+        h += '<div class="i-sub">' + card.r + ' of ' + E.EL_NAME[card.el] + (run > 1 ? ', with ' + (run - 1) + ' more on it' : '') + '</div><div class="i-title">' + glyph(card.el) + esc(sp.name) + ' ' + costHTML(card.el, [1, 0]) + '</div><p>' + esc(sp.text) + '</p>';
+        if (canFound) dos.push('tap its foundation (or the card again) to found it for +1 essence');
+        if (canCast) dos.push('tap a pink target to cast it, burning the card');
+        else if (isTop && !E.canPay(S, card.el, [1, 0])) dos.push('casting needs 1 ' + E.EL_NAME[card.el] + ' essence');
+      } else {
+        h += '<div class="i-sub">1 of ' + E.EL_NAME[card.el] + '</div><div class="i-title">' + glyph(card.el) + 'Foundation stone</div><p>Starts the ' + E.EL_NAME[card.el] + ' foundation. It cannot be cast.</p>';
+        if (canFound) dos.push('tap its foundation (or the card again) to found it');
+      }
+      if (canMove) dos.unshift('tap a gold column to move ' + (run > 1 ? 'the run' : 'it'));
+      if (!dos.length) dos.push(isTop ? 'nothing to do with it right now' : 'no column takes this run yet');
+      h += '<p class="i-do">' + capital(dos.join('; ')) + '.</p>';
+    } else if (look && unitInfo(look)) {
+      h += unitInfo(look);
+    } else {
+      h += '<p class="i-do">' + esc(idleHint()) + '</p>';
+    }
+    $('insp').innerHTML = h;
+  }
+
+  function idleHint() {
+    if (S.over) return S.result === 'win' ? 'The fort holds. Start a new deal when you are ready.' : 'The fort has fallen. Try the deal again or start a new one.';
+    var total = E.ELS.reduce(function (n, e) { return n + S.essence[e]; }, 0);
+    if (S.turn === 1 && S.drawsLeft === S.drawsPer && total === 0) return 'Tap a card to see where it can go. Tap the stock to draw. Found cards (2 up to 10, one element per pile) to earn essence.';
+    if (total > 0 && !hintsSeen.ess) return 'You have essence. Cards 2 to 10 cast as spells for 1 essence of their element; 11 to 13 summon as guardians.';
+    if (S.drawsLeft === 0) return 'No draws left this turn. Make any last moves, then press End turn.';
+    var open = S.lanes.filter(function (ln) { return ln.i && !ln.g; }).length;
+    if (open) return open === 1 ? 'One invader has no guardian in front of it. It will hit your ward at the clash.' : open + ' invaders have no guardian in front of them. Each will hit your ward at the clash.';
+    return 'Tap a card to see where it can go, or tap an invader to read it.';
+  }
+
+  function renderLog() {
+    var lines = S.log.slice(-60);
+    var start = S.log.length - lines.length;
+    var h = '';
+    for (var i = 0; i < lines.length; i++) {
+      var e = lines[i], idx = start + i;
+      h += '<div class="' + (e.k === 'sep' ? 'sep' : '') + (idx >= freshLog ? ' fresh' : '') + '">' + esc(e.m) + '</div>';
+    }
+    var lg = $('log');
+    lg.innerHTML = h;
+    lg.scrollTop = lg.scrollHeight;
+  }
+
+  /* ---------- effects ---------- */
+  function floatAt(el, text, cls) {
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    if (!r.width) return;
+    var f = document.createElement('div');
+    f.className = 'float ' + cls; f.textContent = text;
+    f.style.left = (r.left + r.width / 2) + 'px'; f.style.top = (r.top + r.height / 2) + 'px';
+    $('fx').appendChild(f);
+    setTimeout(function () { f.remove(); }, 1200);
+  }
+  function shake(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+  function q(k) { return document.querySelector('[data-k="' + k + '"]'); }
+
+  function effects(a, b, move) {
+    var d = b.margrave - a.margrave;
+    if (d < 0) { floatAt(q('margrave'), d, 'dmg'); shake(q('margrave')); }
+    d = b.ward - a.ward;
+    if (d < 0) { floatAt(q('ward'), d, 'dmg'); shake(q('ward')); } else if (d > 0) floatAt(q('ward'), '+' + d, 'heal');
+    E.ELS.forEach(function (el) { var x = b.essence[el] - a.essence[el]; if (x > 0) floatAt($('ess-' + el), '+' + x, 'ess'); });
+    for (var l = 0; l < E.LANES; l++) {
+      [['i', 'inv-'], ['g', 'grd-']].forEach(function (p) {
+        var u0 = a.lanes[l][p[0]], u1 = b.lanes[l][p[0]];
+        if (u0 && u1 && u0.uid === u1.uid) {
+          var dd = (u1.h - u1.dmg) - (u0.h - u0.dmg);
+          if (dd < 0) { floatAt(q(p[1] + l), dd, 'dmg'); shake(q(p[1] + l)); } else if (dd > 0) floatAt(q(p[1] + l), '+' + dd, 'heal');
+        } else if (u0 && (!u1 || u1.uid !== u0.uid)) {
+          floatAt(q(p[1] + l), p[0] === 'i' ? 'slain' : 'fallen', p[0] === 'i' ? 'heal' : 'dmg');
+        }
+      });
+    }
+    if (move.t === 'end' && !b.over) {
+      var lost = a.ward - b.ward, dealt = a.margrave - b.margrave;
+      var bits = [];
+      bits.push(dealt > 0 ? 'Margrave took ' + dealt : 'Margrave unharmed');
+      bits.push(lost > 0 ? 'you took ' + lost : (lost < 0 ? 'you healed ' + (-lost) : 'you took nothing'));
+      toast('Clash: ' + bits.join(', ') + '. Turn ' + b.turn + '.');
+    }
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
+  }
+
+  function hintAfter(a, b, move) {
+    var tot = function (s) { return E.ELS.reduce(function (n, e) { return n + s.essence[e]; }, 0); };
+    if (!hintsSeen.ess && tot(b) > 0 && tot(a) === 0) {
+      toast('Essence! Spend it to cast cards 2 to 10, or summon 11 to 13.');
+      setTimeout(function () { hintsSeen.ess = true; store(HINTS, hintsSeen); }, 8000);
+    }
+  }
+
+  /* ---------- input ---------- */
+  function onTap(k) {
+    if (!S || S.over) { look = k && /^(margrave|next|ward|inv-|grd-|gate-)/.test(k) ? k : null; renderInsp(); return; }
+    if (sel) {
+      var dest = k;
+      if (/^card-/.test(k)) dest = 'col-' + k.split('-')[1];
+      if (/^found-/.test(k)) dest = k;
+      if (dest && targets[dest] && !(k === 'waste')) {
+        var isSelf = /^card-/.test(k) && sel.p === 'tab' && +k.split('-')[1] === sel.c;
+        if (!isSelf) { act(targets[dest]); return; }
+      }
+    }
+    if (k === 'stock') {
+      sel = null;
+      if (S.stock.length) { if (S.drawsLeft > 0) act({ t: 'draw' }); else { toast('No draws left this turn. End the turn to clash.'); render(); } }
+      else if (S.waste.length) act({ t: 'recycle' });
+      return;
+    }
+    if (k === 'waste') { if (S.waste.length) toggle({ p: 'waste' }); return; }
+    if (/^card-/.test(k)) {
+      var p = k.split('-'), c = +p[1], i = +p[2];
+      var card = S.tab[c][i];
+      if (card && card.up) toggle({ p: 'tab', c: c, i: i });
+      return;
+    }
+    if (/^col-/.test(k)) { sel = null; render(); return; }
+    if (/^found-/.test(k)) { sel = null; look = null; render(); return; }
+    sel = null; look = (look === k ? null : k); render();
+  }
+
+  function toggle(src) {
+    if (sel && sameSrc(sel, src)) {
+      var f = movesFrom(src).filter(function (m) { return m.t === 'move' && m.dst.p === 'found'; })[0];
+      if (f) { act(f); return; }
+      sel = null; render(); return;
+    }
+    sel = src; look = null; render();
+  }
+
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest('[data-k]');
+    if (t && $('app').contains(t)) { onTap(t.getAttribute('data-k')); return; }
+    if (ev.target.closest('#btn-end')) { if (!S.over) act({ t: 'end' }); return; }
+    if (ev.target.closest('#btn-undo')) { doUndo(); return; }
+    if (ev.target.closest('#btn-rules')) { openOv('ov-rules'); return; }
+    if (ev.target.closest('#btn-new')) { openNew(); return; }
+    if (ev.target.closest('[data-close]')) { closeAll(); return; }
+    if (ev.target.classList && ev.target.classList.contains('overlay')) { closeAll(); return; }
+    var diff = ev.target.closest('[data-diff]');
+    if (diff) { newDeal(randomSeed(), diff.getAttribute('data-diff')); return; }
+    if (ev.target.closest('#btn-replay') || ev.target.closest('#btn-retry')) { newDeal(S.seed, S.diff); return; }
+    if (ev.target.closest('#btn-again')) { openNew(); return; }
+    if (sel && !ev.target.closest('.overlay') && !ev.target.closest('.top')) { sel = null; render(); }
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+    var open = document.querySelector('.overlay:not([hidden])');
+    if (ev.key === 'Escape') { if (open) closeAll(); else { sel = null; look = null; render(); } return; }
+    if (open || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    var key = ev.key.toLowerCase();
+    if (key === 'd') onTap('stock');
+    else if (key === 'e') { if (!S.over) act({ t: 'end' }); }
+    else if (key === 'u') doUndo();
+    else if (key === '?') openOv('ov-rules');
+  });
+
+  /* ---------- overlays ---------- */
+  var lastFocus = null;
+  function openOv(id) {
+    closeAll();
+    lastFocus = document.activeElement;
+    $(id).hidden = false;
+    var b = $(id).querySelector('button'); if (b) b.focus();
+  }
+  function closeAll() {
+    var any = false;
+    document.querySelectorAll('.overlay').forEach(function (o) { if (!o.hidden) any = true; o.hidden = true; });
+    if (any && lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { /* ignore */ } }
+  }
+  function openNew() {
+    var h = '';
+    Object.keys(E.DIFFS).forEach(function (k) {
+      var d = E.DIFFS[k];
+      h += '<button type="button" class="diff' + (S && S.diff === k ? ' cur' : '') + '" data-diff="' + k + '"><b>' + d.label + '</b><span>' + d.blurb + '</span></button>';
+    });
+    $('diffs').innerHTML = h;
+    $('seedline').innerHTML = S ? 'This is deal <code>' + S.seed + '</code> on ' + E.DIFFS[S.diff].label + '. Its link ends in <code>#deal-' + S.seed + '-' + S.diff + '</code>.' : '';
+    openOv('ov-new');
+  }
+  function showResult() {
+    var win = S.result === 'win';
+    $('result-h').textContent = win ? 'The fort holds' : 'The fort has fallen';
+    $('result-p').textContent = win
+      ? 'The Hollow Margrave falls on turn ' + S.turn + ' with your ward at ' + S.ward + '.'
+      : 'Your ward broke on turn ' + S.turn + '. The Margrave had ' + Math.max(0, S.margrave) + ' life left.';
+    var st = S.stats;
+    $('result-stats').innerHTML = '<div><b>' + E.score(S) + '</b>score</div><div><b>' + st.founded + '</b>cards founded</div><div><b>' + st.slain + '</b>invaders slain</div>' +
+      '<div><b>' + st.cast + '</b>spells cast</div><div><b>' + st.summoned + '</b>guardians</div><div><b>' + S.turn + '</b>turns</div>';
+    var best = load('wardens-patience-best') || {};
+    var key = S.diff;
+    var sc = E.score(S), note = '';
+    if (!best[key] || sc > best[key]) { best[key] = sc; store('wardens-patience-best', best); note = ' A new best on ' + E.DIFFS[key].label + '.'; }
+    else note = ' Best on ' + E.DIFFS[key].label + ': ' + best[key] + '.';
+    $('result-seed').innerHTML = 'Deal <code>' + S.seed + '</code>, ' + E.DIFFS[S.diff].label + '.' + esc(note);
+    openOv('ov-result');
+  }
+
+  /* ---------- reference tables in the rules ---------- */
+  function buildRef() {
+    var h = '';
+    E.ELS.forEach(function (el) {
+      var sp = E.SPELLS[el];
+      h += '<div><b class="r-el-' + el + '">' + glyph(el) + sp.name + '</b><span>' + E.EL_NAME[el] + ' 2 to 10. ' + esc(sp.text) + '</span></div>';
+    });
+    $('ref-spells').innerHTML = h;
+    h = '';
+    E.ELS.forEach(function (el) {
+      [11, 12, 13].forEach(function (r) {
+        var g = E.GUARDIANS[el + '-' + r];
+        h += '<div><b class="r-el-' + el + '">' + glyph(el) + esc(g.name) + '</b><span>' + r + ' of ' + E.EL_NAME[el] + '. ' + g.p + '/' + g.h + ', costs ' + g.cost[0] + ' ' + E.EL_NAME[el] + (g.cost[1] ? ' + ' + g.cost[1] + ' any' : '') + '. ' + esc(g.text) + '</span></div>';
+      });
+    });
+    $('ref-guards').innerHTML = h;
+    h = '';
+    Object.keys(E.KW).forEach(function (k) { var p = E.KW[k].split(': '); h += '<div><b>' + p[0] + '</b><span>' + esc(p[1]) + '</span></div>'; });
+    $('ref-kw').innerHTML = h;
+  }
+
+  /* ---------- sizing ---------- */
+  var cwPx = 48;
+  function size() {
+    var app = $('app');
+    var w = $('tableau').clientWidth || app.clientWidth;
+    var gap = window.innerWidth >= 940 ? 10 : 4;
+    var cw = Math.floor((w - gap * 6) / 7);
+    cw = Math.max(34, Math.min(window.innerWidth >= 940 ? 92 : 70, cw));
+    if (cw !== cwPx) { cwPx = cw; document.documentElement.style.setProperty('--cw', cw + 'px'); if (S) render(); }
+  }
+  var rT = null;
+  window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(size, 80); });
+  window.addEventListener('hashchange', function () {
+    var h = parseHash();
+    if (h && S && (h.seed !== S.seed || h.diff !== S.diff)) newDeal(h.seed, h.diff);
+  });
+
+  /* ---------- boot ---------- */
+  function start(data) {
+    hintsSeen = load(HINTS) || {};
+    buildRef();
+    size();
+    var h = parseHash();
+    var box = (data && data.state) ? data : (load(STORE) || {});
+    var saved = box.state;
+    if (saved && saved.v === 1 && (!h || (h.seed === saved.seed && h.diff === saved.diff))) {
+      S = saved; undo = Array.isArray(box.undo) ? box.undo.filter(function (u) { return u && u.v === 1 && u.seed === saved.seed; }) : [];
+      markSeen(); setHash(); render();
+    } else if (h) newDeal(h.seed, h.diff);
+    else newDeal(randomSeed(), (saved && saved.diff) || 'warden');
+    size();
+  }
+  if (window.claude && window.claude.hot && window.claude.hot.snapshot) {
+    try { window.claude.hot.snapshot(function () { return { state: S, undo: undo.slice(-12) }; }); } catch (e) { /* ignore */ }
+  }
+  var hot = window.claude && window.claude.hot;
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+
+  window.__warden = { get state() { return S; }, act: act, newDeal: newDeal };
+})();
+</script>
+</body>
+</html>
