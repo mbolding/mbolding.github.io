@@ -1847,6 +1847,7 @@
             catch (e) { log.error('[MRI] boot step "' + name + '" failed:', e); addProblem('Start-up (' + name + ')', errMessage(e)); }
         };
         step('theme', initTheme);
+        step('exam box', function () { if (MRI.ui && MRI.ui.exam) MRI.ui.exam.init(); });
         step('scan bar', wireScanBar);
         step('console height', watchConsole);
         CORE_MODULES.forEach(function (m) {
