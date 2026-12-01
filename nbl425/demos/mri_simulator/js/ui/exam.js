@@ -59,7 +59,13 @@
             btn.classList.add('exam-set');
             btn.title = 'Exam values for ' + v.id;
             const rows = v.rows.map(function (r) {
-                return el('tr', null, [el('td', { class: 'exam-num', text: String(r.problem) }), el('td', { text: r.label }), el('td', { class: 'exam-value', text: r.value })]);
+                const value = r.link
+                    ? el('td', { class: 'exam-value' }, [
+                        el('a', { href: r.link, target: '_blank', rel: 'noopener', text: 'Open your picture' }),
+                        el('span', { class: 'exam-file', text: r.value })
+                    ])
+                    : el('td', { class: 'exam-value', text: r.value });
+                return el('tr', null, [el('td', { class: 'exam-num', text: String(r.problem) }), el('td', { text: r.label }), value]);
             });
             result.appendChild(el('p', { class: 'exam-who' }, [el('strong', { text: v.id }), ' (variant ' + v.variant + ')']));
             result.appendChild(el('table', { class: 'exam-table' }, [
