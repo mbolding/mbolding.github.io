@@ -1205,6 +1205,12 @@ Round 3 details per tab:
   Steps can carry inline Load buttons (a preset plus parameters) that stay on
   the current tab. The Preset picker labels presets 'Name (id)', and lessons
   name presets the same way.
+- **Exam box** (js/exam.js, js/ui/exam.js): while `MRI.exam.EXAM.active` is true the header has an
+  Exam button. A student types their BlazerID and a panel lists their own value for each problem of
+  the course's take-home exam (`EXAM.rows`, ten values per row). The variant is the BlazerID's letters
+  (a = 1 ... z = 26) and digits summed, last digit ("mbolding" gives 6). The ID is kept in
+  localStorage (`mriSim.exam.blazerId`) so new tabs show it, and the button then shows it. Only the
+  inputs are here, never the answers; nothing is sent anywhere. Set `active: false` after the exam.
 - **Phantom**: the tissue table sits in an "Edit tissue values" details; the
   coil RSS caption gives the real centre value (about 0.66).
 
